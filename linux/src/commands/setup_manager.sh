@@ -48,46 +48,95 @@ server_folder_structure_creation() {
     base_folder_structure_creation
 }
 
+##
+# @Description
+# Common first steps of every desktop setup type: folders and dotfiles
+# from the common, desktop and type-specific layers.
+##
+setup_desktop_base() {
+    desktop_folder_structure_creation
+    copy_config_statics \
+        "$COMMON_STATICS_PATH" \
+        "$DESKTOP_STATICS_PATH" \
+        "$TYPES_STATICS_PATH/$OPTION_SELECTED"
+}
+
+##
+# @Description
+# Common first steps of every server setup type: folders and dotfiles
+# from the common and type-specific layers.
+##
+setup_server_base() {
+    server_folder_structure_creation
+    copy_config_statics \
+        "$COMMON_STATICS_PATH" \
+        "$TYPES_STATICS_PATH/$OPTION_SELECTED"
+}
+
+##
+# @Description
+# Make ~/.bashrc and ~/.zshrc load every shell function snippet copied from
+# the statics (~/.config/custom/shells/{bash,zsh}.d/*.sh). Idempotent.
+##
 custom_shell_setup(){
-    local bash_source_line="source $BASH_CONFIG_DESTINATION_PATH"
-    local zsh_source_line="source $ZSH_CONFIG_DESTINATION_PATH"
+    local bash_load_line="for genesis_snippet in \"$BASH_SNIPPETS_DESTINATION_PATH\"/*.sh; do [[ -f \"\$genesis_snippet\" ]] && source \"\$genesis_snippet\"; done; unset genesis_snippet"
+    # (N) makes the glob expand to nothing instead of failing when the folder is empty
+    local zsh_load_line="for genesis_snippet in \"$ZSH_SNIPPETS_DESTINATION_PATH\"/*.sh(N); do source \"\$genesis_snippet\"; done; unset genesis_snippet"
 
     if [[ -f "$HOME/.bashrc" ]]; then
-        grep -qxF "$bash_source_line" "$HOME/.bashrc" || echo "$bash_source_line" >> "$HOME/.bashrc"
+        grep -qxF "$bash_load_line" "$HOME/.bashrc" || {
+            echo "# Genesis custom shell functions"
+            echo "$bash_load_line"
+        } >> "$HOME/.bashrc"
     else
         echo "Skipping private functions for .bashrc: file not found"
     fi
 
     if [[ -f "$HOME/.zshrc" ]]; then
-        grep -qxF "$zsh_source_line" "$HOME/.zshrc" || echo "$zsh_source_line" >> "$HOME/.zshrc"
+        grep -qxF "$zsh_load_line" "$HOME/.zshrc" || {
+            echo "# Genesis custom shell functions"
+            echo "$zsh_load_line"
+        } >> "$HOME/.zshrc"
     else
         echo "Skipping private functions for .zshrc: file not found"
     fi
 }
 
+##
+# @Description
+# Merge the .config folders of several statics layers and sync the result to
+# ~/.config. Later layers override files of earlier ones. Each resulting
+# folder is synced with --delete, so ~/.config/<folder> mirrors the merge.
+# @Parameters
+# $@ Statics layer paths, in order of precedence (last wins).
+#    Defaults to the type-specific layer of the selected setup.
+##
 copy_config_statics(){
-    local source_path="$1"
-    local folders_to_copy=()
+    local layers=("$@")
+    local staging_path
+    local layer
+    local folder_path
 
-    if [[ -z "$source_path" ]]; then
-        source_path="$TYPES_STATICS_PATH/$OPTION_SELECTED"
+    if [[ ${#layers[@]} -eq 0 ]]; then
+        layers=("$TYPES_STATICS_PATH/$OPTION_SELECTED")
     fi
 
-    if [[ -z "$source_path" || ! -d "$source_path" ]]; then
-        return 0
-    fi
+    staging_path="$(mktemp -d)" || return 1
 
-    if [ -d "$source_path/.config" ]; then
-        for folder_path in "$source_path/.config"/*; do
-            if [ -d "$folder_path" ]; then
-                folders_to_copy+=("$(basename "$folder_path")")
-            fi
-        done
-    fi
-
-    for folder in "${folders_to_copy[@]}"; do
-        rsync -azP --delete --mkpath "$source_path/.config/$folder/" "$HOME/.config/$folder"
+    for layer in "${layers[@]}"; do
+        [[ -n "$layer" && -d "$layer/.config" ]] || continue
+        rsync -a "$layer/.config/" "$staging_path/" || {
+            rm -rf "$staging_path"
+            return 1
+        }
     done
+
+    for folder_path in "$staging_path"/*/; do
+        [[ -d "$folder_path" ]] || continue
+        rsync -azP --delete --mkpath "$folder_path" "$HOME/.config/$(basename "$folder_path")"
+    done
+
+    rm -rf "$staging_path"
 }
 
 setup_install_bundle() {
@@ -118,6 +167,30 @@ setup_copy_autostart_entry_if_exists() {
     else
         log_info "Warning: Startup desktop entry not found: $desktop_entry_path"
     fi
+}
+
+setup_default_autostart_apps() {
+    setup_copy_autostart_entry_if_exists "/usr/share/applications/obsidian.desktop"
+    setup_copy_autostart_entry_if_exists "/usr/share/applications/org.mozilla.Thunderbird.desktop"
+    setup_copy_autostart_entry_if_exists "/usr/share/applications/firefox.desktop"
+}
+
+##
+# @Description
+# Apply a dark GTK theme through gsettings.
+# @Parameters
+# $1 GTK theme name (default: Adwaita-dark)
+##
+setup_gtk_dark_theme() {
+    local gtk_theme="${1:-Adwaita-dark}"
+
+    gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme"
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+}
+
+setup_shell_to_bash() {
+    sudo chsh --shell /bin/bash "$USER"
+    sudo chsh --shell /bin/bash root
 }
 
 setup_configure_locales() {

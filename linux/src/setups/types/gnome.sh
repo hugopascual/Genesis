@@ -8,8 +8,7 @@ gnome_look_pesonalization() {
 		gnome_theme="Yaru-blue-dark"
 	fi
 
-	gsettings set org.gnome.desktop.interface gtk-theme "$gnome_theme"
-	gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+	setup_gtk_dark_theme "$gnome_theme"
 
 	# Background and screensaver
 	gsettings set org.gnome.desktop.background picture-uri "file://$BACKGROUND_DESTINATION_PATH"
@@ -61,19 +60,8 @@ gnome_keyboard_configuration() {
 	gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/files/ binding "<Super>e"
 }
 
-gnome_configure_startup_apps () {
-	setup_copy_autostart_entry_if_exists "/usr/share/applications/obsidian.desktop"
-	setup_copy_autostart_entry_if_exists "/usr/share/applications/org.mozilla.Thunderbird.desktop"
-	setup_copy_autostart_entry_if_exists "/usr/share/applications/firefox.desktop"
-}
-
 gnome_additional_configurations(){
 	sudo systemctl enable gdm.service
-}
-
-shell_to_bash() {
-	sudo chsh --shell /bin/bash "$USER"
-	sudo chsh --shell /bin/bash root
 }
 
 ###############################################################################
@@ -85,15 +73,14 @@ if [[ "$DISTRO_SELECTED" == "$UBUNTU" || "$DISTRO_SELECTED" == "$DEBIAN" ]]; the
 	setup_configure_locales
 fi
 
-desktop_folder_structure_creation
-copy_config_statics "$TYPES_STATICS_PATH/$OPTION_SELECTED"
+setup_desktop_base
 setup_install_bundle "gnome"
 
 gnome_look_pesonalization
 gnome_desktop_preferences
 gnome_keyboard_configuration
-gnome_configure_startup_apps
+setup_default_autostart_apps
 gnome_additional_configurations
-shell_to_bash
+setup_shell_to_bash
 
 setup_finalize_type

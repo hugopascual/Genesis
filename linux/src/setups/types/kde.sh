@@ -64,32 +64,15 @@ kde_keyboard_configuration() {
 	kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Window Maximize" "Meta+F,none,Maximise Window"
 }
 
-kde_configure_startup_apps() {
-	setup_copy_autostart_entry_if_exists "/usr/share/applications/obsidian.desktop"
-	setup_copy_autostart_entry_if_exists "/usr/share/applications/org.mozilla.Thunderbird.desktop"
-	setup_copy_autostart_entry_if_exists "/usr/share/applications/firefox.desktop"
-}
-
-kde_additional_configurations(){
-	echo "No additional configurations needed"
-}
-
-shell_to_bash() {
-	sudo chsh --shell /bin/bash "$USER"
-	sudo chsh --shell /bin/bash root
-}
-
 ###############################################################################
 
-desktop_folder_structure_creation
-copy_config_statics "$TYPES_STATICS_PATH/$OPTION_SELECTED"
+setup_desktop_base
 setup_install_bundle "kde"
 
 kde_look_pesonalization
 kde_desktop_preferences
 kde_keyboard_configuration
-kde_configure_startup_apps
-kde_additional_configurations
-shell_to_bash
+setup_default_autostart_apps
+setup_shell_to_bash
 
 setup_finalize_type

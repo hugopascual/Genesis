@@ -85,14 +85,16 @@ export THEMES_CONFIG_DESTINATION_PATH="$CUSTOM_CONFIG_DESTINATION_PATH/themes"
 export BACKGROUND_DESTINATION_PATH="$THEMES_CONFIG_DESTINATION_PATH/background.jpg"
 export SCREENSAVER_DESTINATION_PATH="$THEMES_CONFIG_DESTINATION_PATH/screensaver.jpg"
 export SHELLS_CONFIG_DESTINATION_PATH="$CUSTOM_CONFIG_DESTINATION_PATH/shells"
-export BASH_CONFIG_DESTINATION_PATH="$SHELLS_CONFIG_DESTINATION_PATH/.bashrc_custom_config.sh"
-export ZSH_CONFIG_DESTINATION_PATH="$SHELLS_CONFIG_DESTINATION_PATH/.zshrc_custom_config.sh"
+export BASH_SNIPPETS_DESTINATION_PATH="$SHELLS_CONFIG_DESTINATION_PATH/bash.d"
+export ZSH_SNIPPETS_DESTINATION_PATH="$SHELLS_CONFIG_DESTINATION_PATH/zsh.d"
 
 ### Statics files paths
 #### General scripts
 export SCRIPTS_STATICS_PATH="$STATICS_PATH/scripts"
 export REPOSITORIES_CLONE_SCRIPT_PATH="$SCRIPTS_STATICS_PATH/clone.sh"
-#### Setup statics paths
+#### Setup statics paths (layers applied in order: common -> desktop -> type)
+export COMMON_STATICS_PATH="$STATICS_PATH/common"
+export DESKTOP_STATICS_PATH="$STATICS_PATH/desktop"
 export TYPES_STATICS_PATH="$STATICS_PATH/types"
 
 ################################################################################

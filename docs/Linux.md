@@ -73,8 +73,13 @@ Configure the desktop environment, dotfiles and folder structure:
 Every setup type also:
 
 - Creates the folder structure: `~/devops/repos` (with `clone.sh`), `~/devops/deployments/volumes` and `~/nfs`; desktop types add `~/vpns` and `~/windows`.
-- Copies the dotfiles of `linux/statics/types/<setup_type>/.config` to `~/.config`.
-- Adds the custom shell configuration to `~/.bashrc` and `~/.zshrc`.
+- Copies the dotfiles to `~/.config`, merging these layers in order (later layers override earlier ones):
+  1. `linux/statics/common/.config`: every setup type (shell functions, yazi).
+  2. `linux/statics/desktop/.config`: desktop types only (kitty, terminator, wallpapers, GRUB helper).
+  3. `linux/statics/types/<setup_type>/.config`: the setup type itself.
+
+  Each resulting folder is synced with `--delete`, so `~/.config/<folder>` mirrors the merge.
+- Adds a line to `~/.bashrc` that loads every script in `~/.config/custom/shells/bash.d/`, and another to `~/.zshrc` (if it exists) that loads `~/.config/custom/shells/zsh.d/`. A new shell function only needs a new file in the `bash.d/` and `zsh.d/` folders of the right statics layer.
 
 Each setup type installs the packages of its bundle in `linux/src/setups/bundles/<setup_type>.txt`, with the same syntax as profiles.
 
@@ -119,6 +124,10 @@ Genesis/
     │   │   └── types/     # One script per setup type
     │   └── utilities/     # Constants, help, logging and utilities
     └── statics/           # Dotfiles and scripts copied by the setups
+        ├── common/        # Dotfiles for every setup type
+        ├── desktop/       # Dotfiles for desktop setup types
+        ├── scripts/       # Standalone scripts (clone.sh)
+        └── types/         # Dotfiles specific to one setup type
 ```
 
 ### Valid distributions
@@ -127,9 +136,9 @@ Valid distro keys are loaded from [available_distros.txt](../linux/src/config/av
 
 ### Adding a setup type
 
-1. Create `linux/src/setups/types/<setup_type>.sh`. It is sourced by `setup`, so it can use the helpers of `setup_manager.sh` (`setup_install_bundle`, `copy_config_statics`, `setup_finalize_type`…).
+1. Create `linux/src/setups/types/<setup_type>.sh`. It is sourced by `setup`, so it can use the helpers of `setup_manager.sh`. Start with `setup_desktop_base` or `setup_server_base` (folders and dotfiles) and end with `setup_finalize_type`. Other shared helpers: `setup_install_bundle`, `setup_gtk_dark_theme`, `setup_default_autostart_apps`, `setup_shell_to_bash`.
 2. Create `linux/src/setups/bundles/<setup_type>.txt` with its packages (it can be empty).
-3. Optionally add its dotfiles in `linux/statics/types/<setup_type>/.config`.
+3. Optionally add its own dotfiles in `linux/statics/types/<setup_type>/.config`. Put anything shared with other types in `statics/common` or `statics/desktop` instead.
 
 New setup types are detected automatically.
 
