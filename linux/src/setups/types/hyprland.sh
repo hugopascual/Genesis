@@ -5,7 +5,14 @@ hyprland_install_packages() {
 }
 
 hyprland_configure_greetd() {
-	sudo rsync -azP --delete --mkpath "$selected_statics_path/greetd/" '/etc/greetd'
+	local greetd_statics_path="$TYPES_STATICS_PATH/$OPTION_SELECTED/greetd"
+
+	if [[ ! -d "$greetd_statics_path" ]]; then
+		log_info "Error: greetd statics not found: $greetd_statics_path"
+		return 1
+	fi
+
+	sudo rsync -azP --mkpath "$greetd_statics_path/" '/etc/greetd' || return 1
 	sudo systemctl enable greetd.service
 }
 
