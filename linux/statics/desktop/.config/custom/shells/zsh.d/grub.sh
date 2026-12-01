@@ -1,7 +1,7 @@
 #!/bin/zsh
 
 # Discover other operating systems in GRUB once, then restore the original GRUB defaults.
-discover_grub() {
+discover-grub() {
 	local grub_default="/etc/default/grub"
 	local backup_file
 

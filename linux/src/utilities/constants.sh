@@ -89,9 +89,6 @@ export BASH_SNIPPETS_DESTINATION_PATH="$SHELLS_CONFIG_DESTINATION_PATH/bash.d"
 export ZSH_SNIPPETS_DESTINATION_PATH="$SHELLS_CONFIG_DESTINATION_PATH/zsh.d"
 
 ### Statics files paths
-#### General scripts
-export SCRIPTS_STATICS_PATH="$STATICS_PATH/scripts"
-export REPOSITORIES_CLONE_SCRIPT_PATH="$SCRIPTS_STATICS_PATH/clone.sh"
 #### Setup statics paths (layers applied in order: common -> desktop -> type)
 export COMMON_STATICS_PATH="$STATICS_PATH/common"
 export DESKTOP_STATICS_PATH="$STATICS_PATH/desktop"

@@ -1,14 +1,14 @@
 #!/bin/zsh
 
 # Generate (if needed) a local SSH key and copy it to a remote host so the password is asked only once.
-# Usage: ssh_setup_host user@host [port]
-ssh_setup_host() {
+# Usage: ssh-host-setup user@host [port]
+ssh-host-setup() {
     local target="$1"
     local port="${2:-22}"
     local key_file="$HOME/.ssh/id_ed25519"
 
     if [[ -z "$target" ]]; then
-        echo "Usage: ssh_setup_host user@host [port]"
+        echo "Usage: ssh-host-setup user@host [port]"
         return 1
     fi
 
@@ -36,8 +36,8 @@ ssh_setup_host() {
 
 # Reset local SSH keys and the known_hosts list of other machines.
 # Keeps authorized_keys (who can log into this machine) and ~/.ssh/config.
-# Usage: ssh_reset [-y]
-ssh_reset() {
+# Usage: ssh-reset [-y]
+ssh-reset() {
     local ssh_dir="$HOME/.ssh"
     local answer
     local f
@@ -63,5 +63,5 @@ ssh_reset() {
         [[ -f "$f" ]] && rm -f "$f" && echo "Removed $f"
     done
 
-    echo "SSH keys and known hosts reset. Run ssh_setup_host to configure access again."
+    echo "SSH keys and known hosts reset. Run ssh-host-setup to configure access again."
 }

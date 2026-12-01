@@ -72,9 +72,9 @@ Configure the desktop environment, dotfiles and folder structure:
 
 Every setup type also:
 
-- Creates the folder structure: `~/devops/repos` (with `clone.sh`), `~/devops/deployments/volumes` and `~/nfs`; desktop types add `~/vpns` and `~/windows`.
+- Creates the folder structure: `~/devops/repos`, `~/devops/deployments/volumes` and `~/nfs`; desktop types add `~/vpns` and `~/windows`.
 - Copies the dotfiles to `~/.config`, merging these layers in order (later layers override earlier ones):
-  1. `linux/statics/common/.config`: every setup type (shell functions, yazi).
+  1. `linux/statics/common/.config`: every setup type (shell functions such as `bulk-clone`, yazi).
   2. `linux/statics/desktop/.config`: desktop types only (kitty, terminator, wallpapers, GRUB helper).
   3. `linux/statics/types/<setup_type>/.config`: the setup type itself.
 
@@ -123,10 +123,9 @@ Genesis/
     │   │   ├── bundles/   # Packages installed by each setup type
     │   │   └── types/     # One script per setup type
     │   └── utilities/     # Constants, help, logging and utilities
-    └── statics/           # Dotfiles and scripts copied by the setups
+    └── statics/           # Dotfiles copied by the setups
         ├── common/        # Dotfiles for every setup type
         ├── desktop/       # Dotfiles for desktop setup types
-        ├── scripts/       # Standalone scripts (clone.sh)
         └── types/         # Dotfiles specific to one setup type
 ```
 
