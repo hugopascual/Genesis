@@ -49,7 +49,7 @@ At the end, a summary lists the packages installed, not available on the distro,
 
 ## Update
 
-Update all system packages with every package manager found: `apt`, `snap`, `pacman`, `yay` and `flatpak`.
+Update all system packages with every package manager found: `apt`, `snap`, `pacman`, `yay` and `flatpak`, plus the AppImages integrated with Gear Lever.
 
 ```bash
 ./linux/linux.sh update

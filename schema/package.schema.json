@@ -35,6 +35,24 @@
         "apt": { "$ref": "#/$defs/packageList", "description": "sudo apt install -y <pkgs>" },
         "flatpak": { "$ref": "#/$defs/packageList", "description": "sudo flatpak install -y flathub <ids>" },
         "choco": { "$ref": "#/$defs/packageList", "description": "choco install -y <pkgs> --ignore-checksums" },
+        "appimage": {
+          "description": "AppImage downloaded and integrated with Gear Lever, which also keeps it updated (Linux only).",
+          "type": "object",
+          "required": ["name", "url"],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "App name as Gear Lever lists it (--list-installed), used to skip it when already integrated. Case insensitive.",
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "description": "Gear Lever update URL. A static URL, or a GitHub release pattern with * wildcards: https://github.com/<owner>/<repo>/releases/download/*/<asset>*.AppImage",
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
         "commands": {
           "description": "Raw shell commands (bash on Linux, PowerShell on Windows), run in order.",
           "type": "array",

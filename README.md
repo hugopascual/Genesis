@@ -94,6 +94,7 @@ The format is defined in [package.schema.json](schema/package.schema.json). Edit
 | `yay` | Linux | `yay -Syu --noconfirm <pkgs>` |
 | `apt` | Linux | `sudo apt install -y <pkgs>` |
 | `flatpak` | Linux | `sudo flatpak install -y flathub <ids>` |
+| `appimage` | Linux | Downloads the AppImage and integrates it with Gear Lever, which keeps it updated |
 | `choco` | Windows | `choco install -y <pkgs> --ignore-checksums` |
 | `commands` | All | The listed commands in order (bash on Linux, PowerShell on Windows) |
 | `manual` | All | Nothing: the URL is listed in the summary as a manual install |
@@ -111,6 +112,21 @@ Use `commands` when the installation needs more than one step:
   ]
 }
 ```
+
+Use `appimage` for apps distributed as AppImage. The `gearlever` and `fuse2` packages must be installed before (they are at the top of the `desktop` profile):
+
+```json
+"arch": {
+  "appimage": {
+    "name": "example",
+    "url": "https://github.com/owner/repo/releases/download/*/Example-*-x86_64.AppImage"
+  }
+}
+```
+
+- `url` is the Gear Lever update URL: a static URL, or a GitHub release pattern with `*` wildcards. A pattern is resolved against the latest release and must match a single file, since Gear Lever uses it for updates too.
+- `name` is the app name as `gearlever --list-installed` shows it; the package is skipped if it is already integrated.
+- Leave out platforms where the AppImage does not run (for example `raspberrypi` for an x86_64 AppImage).
 
 ### Naming
 

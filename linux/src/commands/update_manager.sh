@@ -31,6 +31,11 @@ update_command() {
     if is_command_installed "flatpak"; then
         update_flatpak
     fi
+
+    # AppImages integrated with Gear Lever
+    if is_gearlever_installed; then
+        update_appimages
+    fi
 }
 
 ######################
@@ -91,4 +96,14 @@ update_flatpak() {
     log_info "Flatpak update started"
     sudo flatpak update -y
     log_info "Flatpak update finished"
+}
+
+##
+# @Description
+# AppImages update through Gear Lever (uses the update URL of each AppImage)
+##
+update_appimages() {
+    log_info "AppImages update started"
+    $GEARLEVER_COMMAND --update --all --yes
+    log_info "AppImages update finished"
 }

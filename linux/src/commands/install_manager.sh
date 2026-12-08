@@ -233,6 +233,10 @@ install_software() {
             log_info "  Manual install required: $(get_manual_url "$software" "$distro")"
             return "$INSTALL_STATUS_MANUAL"
             ;;
+        appimage)
+            install_appimage "$package_file" "$distro"
+            return $?
+            ;;
         commands)
             # Read one command at a time: a command may contain newlines
             local cmd_count index
@@ -263,5 +267,129 @@ install_software() {
         fi
     done
 
+    return "$INSTALL_STATUS_OK"
+}
+
+#############################
+#--AppImage (Gear Lever)--#
+#############################
+
+export GEARLEVER_COMMAND="flatpak run it.mijorus.gearlever"
+# Inside $HOME: the Gear Lever flatpak sandbox has its own /tmp
+export APPIMAGE_DOWNLOAD_PATH="$HOME/.cache/genesis/appimages"
+
+##
+# @Description
+# Check that Gear Lever (flatpak it.mijorus.gearlever) is installed
+##
+is_gearlever_installed() {
+    command -v flatpak &> /dev/null && flatpak info it.mijorus.gearlever &> /dev/null
+}
+
+##
+# @Description
+# Print the direct download URL of an AppImage from its Gear Lever update URL.
+# Static URLs are printed as they are. GitHub release patterns with * wildcards
+# are resolved against the latest release of the repository.
+# @Params
+# $1 Gear Lever update URL
+##
+resolve_appimage_url() {
+    local url="$1"
+    local github_regex='^https://github\.com/([^/]+)/([^/]+)/releases/download/[^/]+/([^/]+)$'
+    local owner repo asset_pattern asset_name asset_url
+
+    if [[ "$url" != *"*"* ]]; then
+        echo "$url"
+        return 0
+    fi
+
+    if [[ ! "$url" =~ $github_regex ]]; then
+        log_severe "  Only GitHub release patterns support wildcards: $url" >&2
+        return 1
+    fi
+
+    owner="${BASH_REMATCH[1]}"
+    repo="${BASH_REMATCH[2]}"
+    asset_pattern="${BASH_REMATCH[3]}"
+
+    local matching_names=()
+    local matching_urls=()
+
+    while IFS=$'\t' read -r asset_name asset_url; do
+        # shellcheck disable=SC2053
+        if [[ "$asset_name" == $asset_pattern ]]; then
+            matching_names+=("$asset_name")
+            matching_urls+=("$asset_url")
+        fi
+    done < <(curl -fsSL "https://api.github.com/repos/$owner/$repo/releases/latest" \
+        | jq -r '.assets[] | [.name, .browser_download_url] | @tsv')
+
+    case ${#matching_urls[@]} in
+        1)
+            echo "${matching_urls[0]}"
+            ;;
+        0)
+            log_severe "  No asset matching '$asset_pattern' in the latest release of $owner/$repo" >&2
+            return 1
+            ;;
+        *)
+            # Gear Lever uses the same pattern for updates: it must match a single file
+            log_severe "  Pattern '$asset_pattern' matches several assets, make it more specific: ${matching_names[*]}" >&2
+            return 1
+            ;;
+    esac
+}
+
+##
+# @Description
+# Download an AppImage and integrate it with Gear Lever, registering its
+# update URL so `update` keeps it up to date. Skipped if already integrated.
+# @Params
+# $1 Package definition file
+# $2 Distribution name
+# @Returns
+# INSTALL_STATUS_OK or INSTALL_STATUS_FAILED
+##
+install_appimage() {
+    local package_file="$1"
+    local distro="$2"
+    local name url download_url appimage_file
+
+    name="$(jq -r --arg distro "$distro" '.install[$distro].appimage.name' "$package_file")"
+    url="$(jq -r --arg distro "$distro" '.install[$distro].appimage.url' "$package_file")"
+
+    if ! is_gearlever_installed; then
+        log_severe "  Gear Lever is not installed: install the 'gearlever' package first"
+        return "$INSTALL_STATUS_FAILED"
+    fi
+
+    if $GEARLEVER_COMMAND --list-installed 2>/dev/null \
+        | grep -qiE "^${name}[[:space:]]|/${name}\.appimage([[:space:]]|$)"; then
+        log_info "  Already integrated in Gear Lever, skipping"
+        return "$INSTALL_STATUS_OK"
+    fi
+
+    download_url="$(resolve_appimage_url "$url")" || return "$INSTALL_STATUS_FAILED"
+
+    mkdir -p "$APPIMAGE_DOWNLOAD_PATH" || return "$INSTALL_STATUS_FAILED"
+    appimage_file="$APPIMAGE_DOWNLOAD_PATH/$name.AppImage"
+
+    log_info "  Downloading: $download_url"
+    if ! curl -fL --retry 3 -o "$appimage_file" "$download_url"; then
+        log_severe "  Download failed: $download_url"
+        rm -f "$appimage_file"
+        return "$INSTALL_STATUS_FAILED"
+    fi
+    chmod +x "$appimage_file"
+
+    log_info "  Integrating with Gear Lever"
+    if ! $GEARLEVER_COMMAND --integrate "$appimage_file" --yes --replace --update-url "$url"; then
+        log_severe "  Gear Lever integration failed: $appimage_file"
+        rm -f "$appimage_file"
+        return "$INSTALL_STATUS_FAILED"
+    fi
+
+    rm -f "$appimage_file"
     return "$INSTALL_STATUS_OK"
 }
