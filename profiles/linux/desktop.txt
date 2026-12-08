@@ -18,6 +18,7 @@ google_chrome
 
 # Communication
 discord
+signal
 thunderbird
 
 # Media

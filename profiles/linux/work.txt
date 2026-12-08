@@ -1,4 +1,1 @@
 @include desktop
-
-# Communication
-signal
