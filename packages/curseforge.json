@@ -2,6 +2,18 @@
   "$schema": "../schema/package.schema.json",
   "description": "CurseForge mod manager",
   "install": {
+    "arch": {
+      "appimage": {
+        "name": "curseforge",
+        "url": "https://curseforge.overwolf.com/downloads/curseforge-latest-linux.AppImage"
+      }
+    },
+    "cachyos": {
+      "appimage": {
+        "name": "curseforge",
+        "url": "https://curseforge.overwolf.com/downloads/curseforge-latest-linux.AppImage"
+      }
+    },
     "debian": {
       "commands": [
         "wget https://curseforge.overwolf.com/downloads/curseforge-latest-linux.deb",

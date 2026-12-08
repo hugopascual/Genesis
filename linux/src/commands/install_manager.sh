@@ -343,6 +343,46 @@ resolve_appimage_url() {
 
 ##
 # @Description
+# Verify a file against a detached GPG signature with a temporary keyring,
+# so the user keyring is not modified.
+# @Params
+# $1 File to verify
+# $2 Detached signature URL
+# $3 Public key URL
+# $4 Expected primary key fingerprint
+##
+verify_gpg_signature() {
+    local file="$1"
+    local signature_url="$2"
+    local key_url="$3"
+    local fingerprint="$4"
+    local gnupg_home
+    local status=1
+
+    if ! command -v gpg &> /dev/null; then
+        log_severe "  gpg is not installed, cannot verify the signature"
+        return 1
+    fi
+
+    gnupg_home="$(mktemp -d)" || return 1
+
+    if curl -fsSL -o "$gnupg_home/key.asc" "$key_url" \
+        && curl -fsSL -o "$gnupg_home/file.sig" "$signature_url" \
+        && GNUPGHOME="$gnupg_home" gpg --batch --quiet --import "$gnupg_home/key.asc" 2>/dev/null; then
+        # VALIDSIG: the last field is the fingerprint of the primary key
+        if GNUPGHOME="$gnupg_home" gpg --batch --status-fd 1 --verify "$gnupg_home/file.sig" "$file" 2>/dev/null \
+            | awk -v fpr="$fingerprint" '$2 == "VALIDSIG" && $NF == fpr { found = 1 } END { exit !found }'; then
+            status=0
+        fi
+    fi
+
+    gpgconf --homedir "$gnupg_home" --kill all &> /dev/null
+    rm -rf "$gnupg_home"
+    return "$status"
+}
+
+##
+# @Description
 # Download an AppImage and integrate it with Gear Lever, registering its
 # update URL so `update` keeps it up to date. Skipped if already integrated.
 # @Params
@@ -380,6 +420,17 @@ install_appimage() {
         log_severe "  Download failed: $download_url"
         rm -f "$appimage_file"
         return "$INSTALL_STATUS_FAILED"
+    fi
+    if [[ "$(jq -r --arg distro "$distro" '.install[$distro].appimage | has("signature")' "$package_file")" == "true" ]]; then
+        log_info "  Verifying GPG signature"
+        if ! verify_gpg_signature "$appimage_file" \
+            "$(jq -r --arg distro "$distro" '.install[$distro].appimage.signature.url' "$package_file")" \
+            "$(jq -r --arg distro "$distro" '.install[$distro].appimage.signature.key_url' "$package_file")" \
+            "$(jq -r --arg distro "$distro" '.install[$distro].appimage.signature.fingerprint' "$package_file")"; then
+            log_severe "  Invalid GPG signature, the AppImage will not be integrated"
+            rm -f "$appimage_file"
+            return "$INSTALL_STATUS_FAILED"
+        fi
     fi
     chmod +x "$appimage_file"
 

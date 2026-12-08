@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/package.schema.json",
+  "description": "TradeSkillMaster desktop app for World of Warcraft",
+  "install": {
+    "arch": {
+      "appimage": {
+        "name": "tradeskillmaster",
+        "url": "https://desktop-backend.tradeskillmaster.com/app-downloads/linux"
+      }
+    },
+    "cachyos": {
+      "appimage": {
+        "name": "tradeskillmaster",
+        "url": "https://desktop-backend.tradeskillmaster.com/app-downloads/linux"
+      }
+    },
+    "debian": {
+      "appimage": {
+        "name": "tradeskillmaster",
+        "url": "https://desktop-backend.tradeskillmaster.com/app-downloads/linux"
+      }
+    },
+    "ubuntu": {
+      "appimage": {
+        "name": "tradeskillmaster",
+        "url": "https://desktop-backend.tradeskillmaster.com/app-downloads/linux"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/package.schema.json",
+  "description": "Signal private messenger",
+  "install": {
+    "arch": {
+      "appimage": {
+        "name": "signal",
+        "url": "https://updates.signal.org/desktop/signal-desktop.AppImage",
+        "signature": {
+          "url": "https://updates.signal.org/desktop/signal-desktop.AppImage.gpg",
+          "key_url": "https://updates.signal.org/static/desktop/appimage.asc",
+          "fingerprint": "4B16B7232DFAA439AD791002EF9F501F13EED94C"
+        }
+      }
+    },
+    "cachyos": {
+      "appimage": {
+        "name": "signal",
+        "url": "https://updates.signal.org/desktop/signal-desktop.AppImage",
+        "signature": {
+          "url": "https://updates.signal.org/desktop/signal-desktop.AppImage.gpg",
+          "key_url": "https://updates.signal.org/static/desktop/appimage.asc",
+          "fingerprint": "4B16B7232DFAA439AD791002EF9F501F13EED94C"
+        }
+      }
+    },
+    "debian": {
+      "appimage": {
+        "name": "signal",
+        "url": "https://updates.signal.org/desktop/signal-desktop.AppImage",
+        "signature": {
+          "url": "https://updates.signal.org/desktop/signal-desktop.AppImage.gpg",
+          "key_url": "https://updates.signal.org/static/desktop/appimage.asc",
+          "fingerprint": "4B16B7232DFAA439AD791002EF9F501F13EED94C"
+        }
+      }
+    },
+    "ubuntu": {
+      "appimage": {
+        "name": "signal",
+        "url": "https://updates.signal.org/desktop/signal-desktop.AppImage",
+        "signature": {
+          "url": "https://updates.signal.org/desktop/signal-desktop.AppImage.gpg",
+          "key_url": "https://updates.signal.org/static/desktop/appimage.asc",
+          "fingerprint": "4B16B7232DFAA439AD791002EF9F501F13EED94C"
+        }
+      }
+    }
+  }
+}

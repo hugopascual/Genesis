@@ -50,6 +50,17 @@
               "description": "Gear Lever update URL. A static URL, or a GitHub release pattern with * wildcards: https://github.com/<owner>/<repo>/releases/download/*/<asset>*.AppImage",
               "type": "string",
               "format": "uri"
+            },
+            "signature": {
+              "description": "Optional detached GPG signature checked before integrating. Updates made later by Gear Lever are not checked.",
+              "type": "object",
+              "required": ["url", "key_url", "fingerprint"],
+              "additionalProperties": false,
+              "properties": {
+                "url": { "description": "Detached signature of the downloaded AppImage", "type": "string", "format": "uri" },
+                "key_url": { "description": "Public key that signs the AppImage", "type": "string", "format": "uri" },
+                "fingerprint": { "description": "Expected primary key fingerprint (40 hex characters)", "type": "string", "pattern": "^[0-9A-F]{40}$" }
+              }
             }
           }
         },

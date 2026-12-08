@@ -126,6 +126,7 @@ Use `appimage` for apps distributed as AppImage. The `gearlever` and `fuse2` pac
 
 - `url` is the Gear Lever update URL: a static URL, or a GitHub release pattern with `*` wildcards. A pattern is resolved against the latest release and must match a single file, since Gear Lever uses it for updates too.
 - `name` is the app name as `gearlever --list-installed` shows it; the package is skipped if it is already integrated.
+- `signature` (optional) checks a detached GPG signature before integrating: `url` of the signature, `key_url` of the public key and the expected primary key `fingerprint`. It uses a temporary keyring, so the user keyring is not modified. Updates made later by Gear Lever are not checked. See `packages/signal.json`.
 - Leave out platforms where the AppImage does not run (for example `raspberrypi` for an x86_64 AppImage).
 
 ### Naming

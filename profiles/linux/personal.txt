@@ -1,9 +1,14 @@
 @include desktop
 
+# Communication
+signal
+
 # Videogames
 battlenet
+curseforge
 gog
 heroic
 minecraft
 lutris
 steam
+tradeskillmaster
