@@ -1,5 +1,8 @@
 @include desktop
 
+# Development
+claude_code
+
 # Videogames
 battlenet
 curseforge
