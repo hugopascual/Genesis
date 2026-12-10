@@ -16,7 +16,8 @@
         "echo \"deb [signed-by=/etc/apt/keyrings/openvpn.asc] https://packages.openvpn.net/openvpn3/debian $DISTRO main\" | sudo tee /etc/apt/sources.list.d/openvpn-packages.list",
         "sudo apt update",
         "sudo apt install -y openvpn3"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' openvpn3 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
@@ -26,7 +27,8 @@
         "echo \"deb [signed-by=/etc/apt/keyrings/openvpn.asc] https://packages.openvpn.net/openvpn3/debian $DISTRO main\" | sudo tee /etc/apt/sources.list.d/openvpn-packages.list",
         "sudo apt update",
         "sudo apt install -y openvpn3"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' openvpn3 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
@@ -36,7 +38,8 @@
         "echo \"deb [signed-by=/etc/apt/keyrings/openvpn.asc] https://packages.openvpn.net/openvpn3/debian $DISTRO main\" | sudo tee /etc/apt/sources.list.d/openvpn-packages.list",
         "sudo apt update",
         "sudo apt install -y openvpn3"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' openvpn3 2>/dev/null | grep -q 'install ok installed'"
     },
     "windows": {
       "choco": "openvpn-connect"

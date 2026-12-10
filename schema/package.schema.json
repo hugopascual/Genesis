@@ -24,11 +24,13 @@
       ]
     },
     "entry": {
-      "description": "Exactly one installation method per platform.",
+      "description": "Exactly one installation method per platform, plus an optional check for commands.",
       "type": "object",
       "minProperties": 1,
-      "maxProperties": 1,
       "additionalProperties": false,
+      "if": { "required": ["check"] },
+      "then": { "required": ["commands"], "maxProperties": 2 },
+      "else": { "maxProperties": 1 },
       "properties": {
         "pacman": { "$ref": "#/$defs/packageList", "description": "sudo pacman -Syu --noconfirm <pkgs>" },
         "yay": { "$ref": "#/$defs/packageList", "description": "yay -Syu --noconfirm <pkgs>" },
@@ -69,6 +71,11 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "minLength": 1 }
+        },
+        "check": {
+          "description": "Command that succeeds when the package is already installed, so its commands are skipped (bash on Linux, PowerShell on Windows). Only with commands.",
+          "type": "string",
+          "minLength": 1
         },
         "manual": {
           "description": "No automatic install: URL shown in the final summary.",

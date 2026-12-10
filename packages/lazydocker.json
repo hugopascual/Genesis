@@ -13,21 +13,24 @@
         "curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash",
         "sudo mv $HOME/.local/bin/lazydocker /usr/local/bin/",
         "sudo apt update"
-      ]
+      ],
+      "check": "command -v lazydocker"
     },
     "ubuntu": {
       "commands": [
         "curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash",
         "sudo mv $HOME/.local/bin/lazydocker /usr/local/bin/",
         "sudo apt update"
-      ]
+      ],
+      "check": "command -v lazydocker"
     },
     "raspberrypi": {
       "commands": [
         "curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash",
         "sudo mv $HOME/.local/bin/lazydocker /usr/local/bin/",
         "sudo apt update"
-      ]
+      ],
+      "check": "command -v lazydocker"
     }
   }
 }

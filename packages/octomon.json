@@ -7,35 +7,40 @@
         "sudo pacman -Syu --noconfirm cargo",
         "grep -qsxF \"export PATH=\\\"\\$PATH:$HOME/.cargo/bin\\\"\" \"$HOME/.profile\" || printf '%s\\n' '#Added cargo binaries to PATH' \"export PATH=\\\"\\$PATH:$HOME/.cargo/bin\\\"\" >> \"$HOME/.profile\"",
         "cargo install octomon"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.cargo/bin/octomon\" ] || command -v octomon"
     },
     "cachyos": {
       "commands": [
         "sudo pacman -Syu --noconfirm cargo",
         "grep -qsxF \"export PATH=\\\"\\$PATH:$HOME/.cargo/bin\\\"\" \"$HOME/.profile\" || printf '%s\\n' '#Added cargo binaries to PATH' \"export PATH=\\\"\\$PATH:$HOME/.cargo/bin\\\"\" >> \"$HOME/.profile\"",
         "cargo install octomon"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.cargo/bin/octomon\" ] || command -v octomon"
     },
     "debian": {
       "commands": [
         "curl -fsSL https://octomon.dev/apt/octomon.gpg | sudo tee /usr/share/keyrings/octomon.gpg >/dev/null",
         "echo \"deb [signed-by=/usr/share/keyrings/octomon.gpg] https://octomon.dev/apt stable main\" | sudo tee /etc/apt/sources.list.d/octomon.list",
         "sudo apt update && sudo apt install octomon"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.cargo/bin/octomon\" ] || command -v octomon"
     },
     "ubuntu": {
       "commands": [
         "curl -fsSL https://octomon.dev/apt/octomon.gpg | sudo tee /usr/share/keyrings/octomon.gpg >/dev/null",
         "echo \"deb [signed-by=/usr/share/keyrings/octomon.gpg] https://octomon.dev/apt stable main\" | sudo tee /etc/apt/sources.list.d/octomon.list",
         "sudo apt update && sudo apt install octomon"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.cargo/bin/octomon\" ] || command -v octomon"
     },
     "raspberrypi": {
       "commands": [
         "curl -fsSL https://octomon.dev/apt/octomon.gpg | sudo tee /usr/share/keyrings/octomon.gpg >/dev/null",
         "echo \"deb [signed-by=/usr/share/keyrings/octomon.gpg] https://octomon.dev/apt stable main\" | sudo tee /etc/apt/sources.list.d/octomon.list",
         "sudo apt update && sudo apt install octomon"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.cargo/bin/octomon\" ] || command -v octomon"
     }
   }
 }

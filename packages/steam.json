@@ -6,7 +6,8 @@
       "commands": [
         "sudo sed -i '/^#\\[multilib\\]/,/^\\s*$/ s/^#//' /etc/pacman.conf",
         "sudo pacman -Syu --noconfirm steam"
-      ]
+      ],
+      "check": "pacman -T steam > /dev/null"
     },
     "cachyos": {
       "pacman": [
@@ -19,21 +20,24 @@
         "wget --content-disposition https://cdn.akamai.steamstatic.com/client/installer/steam.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' steam-launcher 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
         "wget --content-disposition https://cdn.akamai.steamstatic.com/client/installer/steam.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' steam-launcher 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
         "wget --content-disposition https://cdn.akamai.steamstatic.com/client/installer/steam.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' steam-launcher 2>/dev/null | grep -q 'install ok installed'"
     },
     "windows": {
       "choco": "steam"

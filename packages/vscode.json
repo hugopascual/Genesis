@@ -13,21 +13,24 @@
         "wget --content-disposition https://go.microsoft.com/fwlink/?LinkID=760868",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' code 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
         "wget --content-disposition https://go.microsoft.com/fwlink/?LinkID=760868",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' code 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
         "wget --content-disposition https://go.microsoft.com/fwlink/?LinkID=760868",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' code 2>/dev/null | grep -q 'install ok installed'"
     },
     "windows": {
       "choco": "vscode"

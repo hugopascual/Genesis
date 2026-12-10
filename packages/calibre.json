@@ -5,27 +5,32 @@
     "arch": {
       "commands": [
         "sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin"
-      ]
+      ],
+      "check": "command -v calibre"
     },
     "cachyos": {
       "commands": [
         "sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin"
-      ]
+      ],
+      "check": "command -v calibre"
     },
     "debian": {
       "commands": [
         "sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin"
-      ]
+      ],
+      "check": "command -v calibre"
     },
     "ubuntu": {
       "commands": [
         "sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin"
-      ]
+      ],
+      "check": "command -v calibre"
     },
     "raspberrypi": {
       "commands": [
         "sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin"
-      ]
+      ],
+      "check": "command -v calibre"
     },
     "windows": {
       "manual": "https://calibre-ebook.com/download_windows"

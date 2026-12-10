@@ -13,21 +13,24 @@
         "wget https://descargas.cert.fnmt.es/Linux/configuradorfnmt_4.0.5_amd64.deb",
         "sudo apt install -y ./configuradorfnmt*",
         "rm configuradorfnmt*"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' configuradorfnmt 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
         "wget https://descargas.cert.fnmt.es/Linux/configuradorfnmt_4.0.5_amd64.deb",
         "sudo apt install -y ./configuradorfnmt*",
         "rm configuradorfnmt*"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' configuradorfnmt 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
         "wget https://descargas.cert.fnmt.es/Linux/configuradorfnmt_4.0.5_amd64.deb",
         "sudo apt install -y ./configuradorfnmt*",
         "rm configuradorfnmt*"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' configuradorfnmt 2>/dev/null | grep -q 'install ok installed'"
     },
     "windows": {
       "commands": [

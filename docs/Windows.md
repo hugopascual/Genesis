@@ -33,12 +33,12 @@ Profiles and the `@include` syntax are described in [Profiles](Profiles.md). If 
 
 Each package is installed with its `windows` entry (see [Packages](../README.md#packages)):
 
-- `choco`: installed with Chocolatey.
-- `commands`: PowerShell commands run in order. Their output is shown while they run, and a non-zero exit code marks the package as failed.
+- `choco`: installed with Chocolatey, skipped if all its packages are already in the local Chocolatey list.
+- `commands`: PowerShell commands run in order, skipped if the entry has a `check` that succeeds. Their output is shown while they run, and a non-zero exit code marks the package as failed.
 - `manual`: skipped and listed at the end with its URL to install it by hand.
 - No `windows` entry: skipped and listed as not available.
 
-At the end, a summary lists the packages installed, not available, requiring a manual install and failed. The command exits with an error only if some package failed.
+At the end, a summary lists the packages installed, already installed, not available, requiring a manual install and failed. The command exits with an error only if some package failed.
 
 ## Update
 

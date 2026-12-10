@@ -13,21 +13,24 @@
         "wget --content-disposition https://github.com/obsidianmd/obsidian-releases/releases/download/v1.6.7/obsidian_1.6.7_amd64.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' obsidian 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
         "wget --content-disposition https://github.com/obsidianmd/obsidian-releases/releases/download/v1.6.7/obsidian_1.6.7_amd64.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' obsidian 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
         "wget --content-disposition https://github.com/obsidianmd/obsidian-releases/releases/download/v1.6.7/obsidian_1.6.7_amd64.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' obsidian 2>/dev/null | grep -q 'install ok installed'"
     },
     "windows": {
       "choco": "obsidian"

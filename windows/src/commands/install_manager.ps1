@@ -99,10 +99,13 @@ function Get-GenesisPlatformEntry {
         return $null
     }
 
-    $method = @($platformProperty.Value.PSObject.Properties)[0]
+    # "check" is not an installer: it goes with "commands"
+    $method = @($platformProperty.Value.PSObject.Properties | Where-Object { $_.Name -ne "check" })[0]
+    $checkProperty = $platformProperty.Value.PSObject.Properties["check"]
     return [pscustomobject]@{
         Installer = $method.Name
         Value     = $method.Value
+        Check     = if ($null -ne $checkProperty) { [string]$checkProperty.Value } else { $null }
     }
 }
 
@@ -138,6 +141,49 @@ function Invoke-GenesisCommands {
     }
 
     return $true
+}
+
+function Test-GenesisPackageInstalled {
+    # Returns $true when the package is already installed: choco packages are looked up
+    # in the local Chocolatey list, commands entries run their optional check.
+    param (
+        [Parameter(Mandatory = $true)]
+        [pscustomobject]$Entry
+    )
+
+    switch ($Entry.Installer) {
+        "choco" {
+            # Listed once per run: packages installed later in the run are not needed in it
+            if ($null -eq $script:GenesisChocoInstalled) {
+                $script:GenesisChocoInstalled = @(choco list --limit-output --id-only 2>$null)
+            }
+            foreach ($package in (ConvertTo-GenesisArray -Value $Entry.Value)) {
+                if ($script:GenesisChocoInstalled -notcontains $package) {
+                    return $false
+                }
+            }
+            return $true
+        }
+        "commands" {
+            if ([string]::IsNullOrWhiteSpace($Entry.Check)) {
+                return $false
+            }
+            try {
+                $global:LASTEXITCODE = 0
+                # Fails on an error, a non-zero exit code or a last output of $false (e.g. Test-Path)
+                $ErrorActionPreference = "Stop"
+                $result = @(& ([ScriptBlock]::Create($Entry.Check)) 2>$null)
+                $lastOutput = if ($result.Count -gt 0) { $result[-1] } else { $null }
+                return ($global:LASTEXITCODE -eq 0) -and ($lastOutput -ne $false)
+            }
+            catch {
+                return $false
+            }
+        }
+        default {
+            return $false
+        }
+    }
 }
 
 function Install-GenesisPackage {
@@ -181,6 +227,7 @@ function Invoke-GenesisInstallFromConfigFile {
     }
 
     $installedCount = 0
+    $skippedCount = 0
     $failedPackages = @()
     $notAvailablePackages = @()
     $manualPackages = @()
@@ -210,6 +257,12 @@ function Invoke-GenesisInstallFromConfigFile {
             continue
         }
 
+        if (Test-GenesisPackageInstalled -Entry $entry) {
+            Write-Host "Package '$packageName' is already installed, skipping"
+            $skippedCount++
+            continue
+        }
+
         if (Install-GenesisPackage -PackageName $packageName -Entry $entry) {
             $installedCount++
         }
@@ -221,6 +274,7 @@ function Invoke-GenesisInstallFromConfigFile {
     Write-Host "`nInstallation summary"
     Write-Host "- Total packages: $(@($packageNames).Count)"
     Write-Host "- Installed successfully: $installedCount"
+    Write-Host "- Already installed: $skippedCount"
     Write-Host "- Not available on Windows: $(@($notAvailablePackages).Count)"
     Write-Host "- Skipped (manual): $(@($manualPackages).Count)"
     Write-Host "- Failed: $(@($failedPackages).Count)"

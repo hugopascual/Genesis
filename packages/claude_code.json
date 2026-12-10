@@ -5,27 +5,32 @@
     "arch": {
       "commands": [
         "curl -fsSL https://claude.ai/install.sh | bash"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.local/bin/claude\" ] || command -v claude"
     },
     "cachyos": {
       "commands": [
         "curl -fsSL https://claude.ai/install.sh | bash"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.local/bin/claude\" ] || command -v claude"
     },
     "debian": {
       "commands": [
         "curl -fsSL https://claude.ai/install.sh | bash"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.local/bin/claude\" ] || command -v claude"
     },
     "ubuntu": {
       "commands": [
         "curl -fsSL https://claude.ai/install.sh | bash"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.local/bin/claude\" ] || command -v claude"
     },
     "raspberrypi": {
       "commands": [
         "curl -fsSL https://claude.ai/install.sh | bash"
-      ]
+      ],
+      "check": "[ -x \"$HOME/.local/bin/claude\" ] || command -v claude"
     }
   }
 }

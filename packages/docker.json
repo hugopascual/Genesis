@@ -7,14 +7,16 @@
         "sudo pacman -Syu --noconfirm docker docker-compose",
         "sudo systemctl enable docker.service",
         "sudo usermod -aG docker $USER"
-      ]
+      ],
+      "check": "pacman -T docker docker-compose > /dev/null"
     },
     "cachyos": {
       "commands": [
         "sudo pacman -Syu --noconfirm docker docker-compose",
         "sudo systemctl enable docker.service",
         "sudo usermod -aG docker $USER"
-      ]
+      ],
+      "check": "pacman -T docker docker-compose > /dev/null"
     },
     "debian": {
       "commands": [
@@ -27,7 +29,8 @@
         "sudo apt update",
         "sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
         "sudo usermod -aG docker $USER"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' docker-ce 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
@@ -40,7 +43,8 @@
         "sudo apt update",
         "sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
         "sudo usermod -aG docker $USER"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' docker-ce 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
@@ -53,7 +57,8 @@
         "sudo apt update",
         "sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
         "sudo usermod -aG docker $USER"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' docker-ce 2>/dev/null | grep -q 'install ok installed'"
     },
     "windows": {
       "choco": "docker-desktop"

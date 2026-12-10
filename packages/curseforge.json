@@ -19,21 +19,24 @@
         "wget https://curseforge.overwolf.com/downloads/curseforge-latest-linux.deb",
         "sudo apt install -y ./curseforge-latest-linux.deb",
         "rm -rf curseforge-latest-linux.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' curseforge 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
         "wget https://curseforge.overwolf.com/downloads/curseforge-latest-linux.deb",
         "sudo apt install -y ./curseforge-latest-linux.deb",
         "rm -rf curseforge-latest-linux.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' curseforge 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
         "wget https://curseforge.overwolf.com/downloads/curseforge-latest-linux.deb",
         "sudo apt install -y ./curseforge-latest-linux.deb",
         "rm -rf curseforge-latest-linux.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' curseforge 2>/dev/null | grep -q 'install ok installed'"
     }
   }
 }

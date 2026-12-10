@@ -101,6 +101,8 @@ The format is defined in [package.schema.json](schema/package.schema.json). Edit
 
 Typed methods accept a single package (`"pacman": "git"`) or several (`"pacman": ["docker", "docker-compose"]`), installed in one call.
 
+Packages already installed are skipped and counted apart in the summary. Typed methods check each package first (`pacman -T`/`pacman -Qg` for `pacman` and `yay`, `dpkg-query` for `apt`, `flatpak info`, the local Chocolatey list for `choco`) and install only the missing ones.
+
 Use `commands` when the installation needs more than one step:
 
 ```json
@@ -109,9 +111,12 @@ Use `commands` when the installation needs more than one step:
     "wget --content-disposition https://discord.com/api/download?platform=linux&format=deb",
     "sudo apt install -y ./*.deb",
     "rm ./*.deb"
-  ]
+  ],
+  "check": "dpkg-query -W -f='${Status}' discord 2>/dev/null | grep -q 'install ok installed'"
 }
 ```
+
+`check` (optional, only with `commands`) is a command that succeeds when the package is already installed, so its commands are skipped. On Windows it fails on an error, a non-zero exit code or a last output of `$false` (for example `Test-Path`). Without `check`, the commands always run, so make them safe to repeat.
 
 Use `appimage` for apps distributed as AppImage. The `gearlever` and `fuse2` packages must be installed before (they are at the top of the `desktop` profile):
 

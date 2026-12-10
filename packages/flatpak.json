@@ -6,31 +6,36 @@
       "commands": [
         "sudo pacman -Syu --noconfirm flatpak",
         "sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
-      ]
+      ],
+      "check": "command -v flatpak && flatpak remotes --columns=name | grep -qx flathub"
     },
     "cachyos": {
       "commands": [
         "sudo pacman -Syu --noconfirm flatpak",
         "sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
-      ]
+      ],
+      "check": "command -v flatpak && flatpak remotes --columns=name | grep -qx flathub"
     },
     "debian": {
       "commands": [
         "sudo apt install -y flatpak",
         "sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
-      ]
+      ],
+      "check": "command -v flatpak && flatpak remotes --columns=name | grep -qx flathub"
     },
     "ubuntu": {
       "commands": [
         "sudo apt install -y flatpak",
         "sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
-      ]
+      ],
+      "check": "command -v flatpak && flatpak remotes --columns=name | grep -qx flathub"
     },
     "raspberrypi": {
       "commands": [
         "sudo apt install -y flatpak",
         "sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
-      ]
+      ],
+      "check": "command -v flatpak && flatpak remotes --columns=name | grep -qx flathub"
     }
   }
 }

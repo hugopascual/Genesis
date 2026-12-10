@@ -15,7 +15,8 @@
         "sudo tar -xzf jetbrains-toolbox-3.2.0.65851.tar.gz -C /opt",
         "sudo mv /opt/jetbrains-toolbox-3.2.0.65851 /opt/jetbrains-toolbox",
         "rm -f jetbrains-toolbox-3.2.0.65851.tar.gz"
-      ]
+      ],
+      "check": "[ -d /opt/jetbrains-toolbox ]"
     },
     "ubuntu": {
       "commands": [
@@ -24,7 +25,8 @@
         "sudo tar -xzf jetbrains-toolbox-3.2.0.65851.tar.gz -C /opt",
         "sudo mv /opt/jetbrains-toolbox-3.2.0.65851 /opt/jetbrains-toolbox",
         "rm -f jetbrains-toolbox-3.2.0.65851.tar.gz"
-      ]
+      ],
+      "check": "[ -d /opt/jetbrains-toolbox ]"
     },
     "raspberrypi": {
       "commands": [
@@ -33,7 +35,8 @@
         "sudo tar -xzf jetbrains-toolbox-3.2.0.65851.tar.gz -C /opt",
         "sudo mv /opt/jetbrains-toolbox-3.2.0.65851 /opt/jetbrains-toolbox",
         "rm -f jetbrains-toolbox-3.2.0.65851.tar.gz"
-      ]
+      ],
+      "check": "[ -d /opt/jetbrains-toolbox ]"
     },
     "windows": {
       "choco": "jetbrainstoolbox"

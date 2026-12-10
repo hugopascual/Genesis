@@ -45,7 +45,9 @@ vscode
 
 `jq` is installed automatically if missing, since package definitions are JSON.
 
-At the end, a summary lists the packages installed, not available on the distro, requiring a manual install (with their URL) and failed. The command exits with an error only if some package failed.
+Packages already installed are skipped (see [Packages](../README.md#installation-methods)).
+
+At the end, a summary lists the packages installed, already installed, not available on the distro, requiring a manual install (with their URL) and failed. The command exits with an error only if some package failed.
 
 ## Update
 

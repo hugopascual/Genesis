@@ -11,17 +11,20 @@
     "debian": {
       "commands": [
         "bash -c \"$(curl -sLo- https://superfile.dev/install.sh)\""
-      ]
+      ],
+      "check": "command -v spf"
     },
     "ubuntu": {
       "commands": [
         "bash -c \"$(curl -sLo- https://superfile.dev/install.sh)\""
-      ]
+      ],
+      "check": "command -v spf"
     },
     "raspberrypi": {
       "commands": [
         "bash -c \"$(curl -sLo- https://superfile.dev/install.sh)\""
-      ]
+      ],
+      "check": "command -v spf"
     }
   }
 }

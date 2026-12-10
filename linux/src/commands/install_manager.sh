@@ -5,6 +5,7 @@ export INSTALL_STATUS_OK=0
 export INSTALL_STATUS_FAILED=1
 export INSTALL_STATUS_NOT_AVAILABLE=2
 export INSTALL_STATUS_MANUAL=3
+export INSTALL_STATUS_SKIPPED=4
 
 ##
 # @Description
@@ -134,6 +135,7 @@ install_from_config_file() {
     log_info "Distribution: $distro"
 
     local installed_count=0
+    local skipped_count=0
     local failed_packages=()
     local not_available_packages=()
     local manual_packages=()
@@ -142,6 +144,7 @@ install_from_config_file() {
         install_software "$software" "$distro"
         case $? in
             "$INSTALL_STATUS_OK") ((installed_count++)) ;;
+            "$INSTALL_STATUS_SKIPPED") ((skipped_count++)) ;;
             "$INSTALL_STATUS_NOT_AVAILABLE") not_available_packages+=("$software") ;;
             "$INSTALL_STATUS_MANUAL") manual_packages+=("$software: $(get_manual_url "$software" "$distro")") ;;
             *) failed_packages+=("$software") ;;
@@ -151,6 +154,7 @@ install_from_config_file() {
     log_info "Installation summary:"
     log_info "  Total packages: ${#packages[@]}"
     log_info "  Successfully installed: $installed_count"
+    log_info "  Already installed: $skipped_count"
     log_info "  Not available on $distro: ${#not_available_packages[@]}"
     for software in "${not_available_packages[@]}"; do
         log_info "    - $software"
@@ -200,12 +204,41 @@ build_typed_install_command() {
 
 ##
 # @Description
+# Check whether a single package of a typed installer is already installed
+# @Params
+# $1 Installer name (pacman, yay, apt, flatpak)
+# $2 Package name, or flatpak application id
+##
+is_package_installed() {
+    local installer="$1"
+    local package="$2"
+
+    case $installer in
+        pacman|yay)
+            # -T also resolves provides (e.g. a virtual package); -Qg covers package groups
+            pacman -T "$package" &> /dev/null || pacman -Qg "$package" &> /dev/null
+            ;;
+        apt)
+            dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed"
+            ;;
+        flatpak)
+            flatpak info "$package" &> /dev/null
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+##
+# @Description
 # Install a single software package using its definition in packages/<software>.json
 # @Params
 # $1 Software name (e.g., "htop", "docker")
 # $2 Distribution name (e.g., "ubuntu", "arch", "debian")
 # @Returns
-# INSTALL_STATUS_OK, INSTALL_STATUS_FAILED, INSTALL_STATUS_NOT_AVAILABLE or INSTALL_STATUS_MANUAL
+# INSTALL_STATUS_OK, INSTALL_STATUS_SKIPPED (already installed), INSTALL_STATUS_FAILED,
+# INSTALL_STATUS_NOT_AVAILABLE or INSTALL_STATUS_MANUAL
 ##
 install_software() {
     local software="$1"
@@ -221,7 +254,8 @@ install_software() {
         return "$INSTALL_STATUS_FAILED"
     fi
 
-    installer="$(jq -r --arg distro "$distro" '.install[$distro] // {} | keys[0] // ""' "$package_file")" \
+    # "check" is not an installer: it goes with "commands"
+    installer="$(jq -r --arg distro "$distro" '.install[$distro] // {} | keys - ["check"] | .[0] // ""' "$package_file")" \
         || return "$INSTALL_STATUS_FAILED"
 
     case $installer in
@@ -238,6 +272,13 @@ install_software() {
             return $?
             ;;
         commands)
+            local check
+            check="$(jq -r --arg distro "$distro" '.install[$distro].check // ""' "$package_file")"
+            if [[ -n "$check" ]] && (eval "$check") &> /dev/null; then
+                log_info "  Already installed, skipping"
+                return "$INSTALL_STATUS_SKIPPED"
+            fi
+
             # Read one command at a time: a command may contain newlines
             local cmd_count index
             cmd_count="$(jq -r --arg distro "$distro" '.install[$distro].commands | length' "$package_file")"
@@ -247,9 +288,27 @@ install_software() {
             done
             ;;
         *)
-            local package_names typed_command
-            package_names="$(jq -r --arg distro "$distro" --arg installer "$installer" \
-                '.install[$distro][$installer] | if type == "array" then join(" ") else . end' "$package_file")"
+            local package_names typed_command package
+            local all_packages=()
+            local missing_packages=()
+            local present_packages=()
+            mapfile -t all_packages < <(jq -r --arg distro "$distro" --arg installer "$installer" \
+                '.install[$distro][$installer] | if type == "array" then .[] else . end' "$package_file")
+            for package in "${all_packages[@]}"; do
+                if is_package_installed "$installer" "$package"; then
+                    present_packages+=("$package")
+                else
+                    missing_packages+=("$package")
+                fi
+            done
+            if [[ ${#missing_packages[@]} -eq 0 ]]; then
+                log_info "  Already installed, skipping"
+                return "$INSTALL_STATUS_SKIPPED"
+            fi
+            if [[ ${#present_packages[@]} -gt 0 ]]; then
+                log_info "  Already installed: ${present_packages[*]}"
+            fi
+            package_names="${missing_packages[*]}"
             if ! typed_command="$(build_typed_install_command "$installer" "$package_names")"; then
                 log_severe "Installer '$installer' is not supported on Linux ('$software' on '$distro')"
                 return "$INSTALL_STATUS_FAILED"
@@ -389,7 +448,7 @@ verify_gpg_signature() {
 # $1 Package definition file
 # $2 Distribution name
 # @Returns
-# INSTALL_STATUS_OK or INSTALL_STATUS_FAILED
+# INSTALL_STATUS_OK, INSTALL_STATUS_SKIPPED or INSTALL_STATUS_FAILED
 ##
 install_appimage() {
     local package_file="$1"
@@ -407,7 +466,7 @@ install_appimage() {
     if $GEARLEVER_COMMAND --list-installed 2>/dev/null \
         | grep -qiE "^${name}[[:space:]]|/${name}\.appimage([[:space:]]|$)"; then
         log_info "  Already integrated in Gear Lever, skipping"
-        return "$INSTALL_STATUS_OK"
+        return "$INSTALL_STATUS_SKIPPED"
     fi
 
     download_url="$(resolve_appimage_url "$url")" || return "$INSTALL_STATUS_FAILED"

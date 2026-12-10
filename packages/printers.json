@@ -9,7 +9,8 @@
         "sudo pacman -Syu --noconfirm system-config-printer",
         "sudo pacman -Syu --noconfirm hplip",
         "sudo systemctl enable --now cups.service"
-      ]
+      ],
+      "check": "pacman -T cups print-manager system-config-printer hplip > /dev/null && systemctl is-enabled --quiet cups.service"
     },
     "cachyos": {
       "commands": [
@@ -18,7 +19,8 @@
         "sudo pacman -Syu --noconfirm system-config-printer",
         "sudo pacman -Syu --noconfirm hplip",
         "sudo systemctl enable --now cups.service"
-      ]
+      ],
+      "check": "pacman -T cups print-manager system-config-printer hplip > /dev/null && systemctl is-enabled --quiet cups.service"
     }
   }
 }

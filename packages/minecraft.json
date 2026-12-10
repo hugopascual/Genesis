@@ -7,21 +7,24 @@
         "wget --content-disposition https://launcher.mojang.com/download/Minecraft.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' minecraft-launcher 2>/dev/null | grep -q 'install ok installed'"
     },
     "ubuntu": {
       "commands": [
         "wget --content-disposition https://launcher.mojang.com/download/Minecraft.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' minecraft-launcher 2>/dev/null | grep -q 'install ok installed'"
     },
     "raspberrypi": {
       "commands": [
         "wget --content-disposition https://launcher.mojang.com/download/Minecraft.deb",
         "sudo apt install -y ./*.deb",
         "rm ./*.deb"
-      ]
+      ],
+      "check": "dpkg-query -W -f='${Status}' minecraft-launcher 2>/dev/null | grep -q 'install ok installed'"
     },
     "windows": {
       "manual": "https://www.minecraft.net/"
